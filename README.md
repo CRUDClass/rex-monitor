@@ -65,6 +65,24 @@ rex config reload
 
 也可以手动把 `bin/rex-monitor` 放到 `~/.local/share/rex-monitor/bin/rex-monitor`，把 `lua/rex-monitor.lua` 复制到 `~/.config/rex/rex-monitor.lua`，并在 `~/.config/rex/init.lua` 中加载。
 
+### 方式三：让 Agent 安装（复制提示词）
+
+把下面整段提示词复制给能执行终端命令的 Agent。它会检查环境并优先从源码构建；遇到缺少依赖或需要额外权限时会先征求你的同意。
+
+```text
+请在我的 macOS 上安装 Rex 插件 rex-monitor（https://github.com/CRUDClass/rex-monitor.git）。
+
+要求：
+1. 先检查系统是否为 macOS、Rex 版本是否为 1.0.1 或更新版本，再阅读仓库中的 README、install.sh 和 uninstall.sh，确认安装路径与配置修改方式。
+2. 优先从源码构建以获取最新修复：确认 git、Go 1.26+ 和 Xcode Command Line Tools 已安装；如缺少，先告诉我需要安装什么并征得同意，不要自行使用 sudo。如果我不同意，再说明可用的预编译包选项。
+3. 将仓库浅克隆到临时目录，依次执行 make build、./install.sh、rex config check、rex config reload。
+4. 验证二进制文件、Lua 模块和 init.lua 中的 rex-monitor 配置块已经正确安装，并遵循仓库安装脚本对 XDG_CONFIG_HOME 和 REX_CONFIG 的处理。
+5. 保留 init.lua 中所有已有配置，不使用 rexd，不结束其他进程或面板，不修改其他插件。
+6. 遇到命令失败、需要升级 Rex 或需要系统权限时停止并说明原因。
+
+完成后报告：安装方式、仓库提交版本、验证结果和卸载方法。
+```
+
 ## 配置
 
 在 `~/.config/rex/init.lua` 中：
