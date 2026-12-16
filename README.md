@@ -11,13 +11,13 @@ Rex 的 Agent 资源监视器，独立插件版：只包含 [rex-stack](https://
 - 显示 Agent 监听的端口
 - 展开/收起 Agent 的进程列表
 - 按 CPU、内存、功耗、网络、磁盘排序，按名称/目录/pid 过滤
-- 结束进程前确认（SIGTERM，3 秒后可强制 SIGKILL）
+- 结束进程前确认；`x` 发送 SIGTERM，3 秒后仍存活会提示可用 `X` 发送 SIGKILL
 - 不依赖 rexd，使用 Rex 官方 Lua 配置机制 `init.lua` + `require` 加载
 
 ## 系统要求
 
-- macOS（使用 `libproc`/`mach`，需要 Xcode Command Line Tools）
-- Rex 1.0 或更新版本
+- macOS（使用系统自带的 `libproc`/`mach`；只有从源码构建时才需要 Xcode Command Line Tools）
+- Rex 1.0.1 或更新版本（当前在 Rex 1.0.1 / API revision 31 上验证）
 - 预编译包提供 `darwin/arm64`（Apple Silicon）和 `darwin/amd64`（Intel）
 - 从源码构建需要 Go 1.26+ 和 Xcode Command Line Tools
 
@@ -37,7 +37,7 @@ cd rex-monitor_0.1.0_darwin_arm64
 
 1. 把二进制安装到 `~/.local/share/rex-monitor/bin/rex-monitor`
 2. 把 Lua 模块安装到 `~/.config/rex/rex-monitor.lua`（若设置了 `XDG_CONFIG_HOME` 或 `REX_CONFIG`，则放在配置目录中）
-3. 在 `~/.config/rex/init.lua` 末尾加入一段可重复执行的配置块（不会覆盖已有内容）：
+3. 在 Rex 的启动配置 `init.lua`（默认 `~/.config/rex/init.lua`）末尾加入一段可重复执行的配置块（不会覆盖已有内容）：
 
 ```lua
 -- >>> rex-monitor
@@ -72,8 +72,8 @@ rex config reload
 ```lua
 require("rex-monitor").setup{
   -- key = "ctrl+p>m",          -- 自定义按键
-  -- leader = "ctrl+p",         -- 使用 leader，对应 leader 然后 m
-  width = 72,                     -- 右侧面板宽度（列）
+  -- leader = "ctrl+p",         -- 未设置 key 时使用：leader 然后 m
+  width = 72,                     -- 右侧面板目标宽度（列）
   -- bin = "/path/to/rex-monitor", -- 自定义二进制路径
 }
 ```
@@ -81,20 +81,26 @@ require("rex-monitor").setup{
 | 选项 | 默认值 | 说明 |
 | --- | --- | --- |
 | `key` | `ctrl+alt+shift+m` | 打开/聚焦/关闭 monitor 面板的快捷键 |
-| `leader` | 无 | 设置后使用 `<leader>m`（例如 `leader = "ctrl+p"` 对应 `ctrl+p>m`） |
-| `width` | `72` | monitor 面板宽度（列） |
+| `leader` | 无 | 未设置 `key` 时生效，使用 `<leader>m`（例如 `leader = "ctrl+p"` 对应 `ctrl+p>m`） |
+| `width` | `72` | monitor 面板目标宽度（列）；窗口空间不足时最多占一半宽度 |
 | `bin` | `$REX_MONITOR_BIN` 或 `~/.local/share/rex-monitor/bin/rex-monitor` | 二进制路径 |
+
+默认快捷键会在当前 Rex 窗口右侧打开 monitor 面板；焦点在其他面板时再次按下会聚焦 monitor，焦点在 monitor 面板时再次按下会关闭它。
 
 ### monitor 面板内按键
 
 | 按键 | 作用 |
 | --- | --- |
-| `enter` `l` `h` | 显示/隐藏所选 Agent 的进程 |
-| `tab` `1` `2` | 切换 Agent 列表 / 所有进程列表 |
-| `x` | 结束所选进程（在 Agent 上则停止其启动的全部进程，保留 Agent） |
-| `X` | 强制 SIGKILL |
-| `/` | 按名称、目录或 pid 过滤 |
-| `s` 或点击总计 | 按 CPU、内存、功耗、网络、磁盘排序 |
+| `j` `k` / `↑` `↓`、`g` / `G` | 移动选中项、跳到首项 / 末项 |
+| `ctrl+u` / `ctrl+d`、`PgUp` / `PgDn` | 翻页 |
+| `enter` / `space`、`l` / `h` | 切换所选 Agent 的展开状态；`l` 展开、`h` 收起 |
+| `tab` / `shift+tab`、`1`、`2` | 在 Agent 列表与所有进程列表之间切换 |
+| `x` | 确认后向所选进程及其子孙进程发送 SIGTERM；在 Agent 行上停止它启动的全部进程并保留 Agent |
+| `X` | 确认后向所选进程及其子孙进程发送 SIGKILL；已发送过 SIGTERM 的进程可直接强制结束 |
+| `/` | 不区分大小写地过滤当前列表：Agent 按应用、目录、会话；进程按名称、目录、应用、PID；`esc` 清空 |
+| `s` 或点击表头总计 | 切换当前列表的排序指标：CPU、内存、功耗、网络、磁盘 |
+| `?` | 显示按键帮助 |
+| `q` | 关闭 monitor 面板 |
 
 ## 卸载
 

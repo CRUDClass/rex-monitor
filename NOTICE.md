@@ -10,7 +10,7 @@
 
 ## Derived files
 
-- `internal/monitor/*.go` — copied from upstream `internal/monitor`; the import path was changed to this repository, `tree.HoldWidth` was moved into `holdwidth.go`, and platform/helper adjustments were made.
+- `internal/monitor/*.go` — copied from upstream `internal/monitor`, except `holdwidth.go`, which adapts the pane-width logic from upstream `internal/tree/editor.go`; import paths were changed to this repository and platform/helper adjustments were made.
 - `internal/rex/*.go` — copied from upstream `internal/rex`.
 - `lua/rex-monitor.lua` — combined from upstream `rex/lua/rexstack/monitor.lua` and `rex/lua/rexstack/util.lua`, packaged as one Rex configuration module.
 - `cmd/rex-monitor/main.go` — extracted the monitor, pause, and resume entry points from upstream `cmd/rexstack/main.go`.
