@@ -1,31 +1,33 @@
 # rex-monitor
 
-Rex 的 Agent 资源监视器，独立插件版：只包含 [rex-stack](https://github.com/tornikegomareli/rex-stack) 的 monitor 组件。
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-它把所有 Rex 会话中每个 Agent 启动的进程（包括 MCP server、构建进程、dev server 等）聚合起来，实时显示 CPU、内存、功耗、网络、磁盘和监听端口，并支持筛选、按指标排序和结束进程。
+A standalone Rex plugin for monitoring agent resource usage: it contains only the monitor component from [rex-stack](https://github.com/tornikegomareli/rex-stack).
 
-## 功能
+It aggregates the processes started by each agent across all Rex sessions (including MCP servers, build processes, dev servers, and more) and shows CPU, memory, power, network, disk, and listening ports in real time. It supports filtering, sorting by metric, and ending processes.
 
-- 跨所有 Rex 会话查看 Agent 和其子进程
-- CPU、内存、功耗（瓦特）、网络、磁盘统计与趋势
-- 显示 Agent 监听的端口
-- 展开/收起 Agent 的进程列表
-- 按 CPU、内存、功耗、网络、磁盘排序，按名称/目录/pid 过滤
-- 结束进程前确认；`x` 发送 SIGTERM，3 秒后仍存活会提示可用 `X` 发送 SIGKILL
-- 不依赖 rexd，使用 Rex 官方 Lua 配置机制 `init.lua` + `require` 加载
+## Features
 
-## 系统要求
+- View agents and their descendant processes across all Rex sessions
+- CPU, memory, power (watts), network, and disk statistics and trends
+- Show the ports agents listen on
+- Expand/collapse an agent's process list
+- Sort by CPU, memory, power, network, or disk; filter by name, folder, or PID
+- Confirm before ending processes; `x` sends SIGTERM, and after 3 seconds the UI hints that `X` can send SIGKILL if a process is still alive
+- No dependency on rexd; loaded through Rex's official Lua configuration mechanism (`init.lua` + `require`)
 
-- macOS（使用系统自带的 `libproc`/`mach`；只有从源码构建时才需要 Xcode Command Line Tools）
-- Rex 1.0.1 或更新版本（当前在 Rex 1.0.1 / API revision 31 上验证）
-- 预编译包提供 `darwin/arm64`（Apple Silicon）和 `darwin/amd64`（Intel）
-- 从源码构建需要 Go 1.26+ 和 Xcode Command Line Tools
+## Requirements
 
-## 安装
+- macOS (uses the system's `libproc`/`mach`; Xcode Command Line Tools are needed only when building from source)
+- Rex 1.0.1 or newer (verified on Rex 1.0.1 / API revision 31)
+- Prebuilt packages are available for `darwin/arm64` (Apple Silicon) and `darwin/amd64` (Intel)
+- Building from source requires Go 1.26+ and Xcode Command Line Tools
 
-### 方式一：使用预编译包（推荐）
+## Installation
 
-从 [GitHub Releases](https://github.com/CRUDClass/rex-monitor/releases) 下载对应架构的压缩包，例如：
+### Option 1: Use a prebuilt package (recommended)
+
+Download the archive for your architecture from [GitHub Releases](https://github.com/CRUDClass/rex-monitor/releases), for example:
 
 ```sh
 tar -xzf rex-monitor_0.1.0_darwin_arm64.tar.gz
@@ -33,11 +35,11 @@ cd rex-monitor_0.1.0_darwin_arm64
 ./install.sh
 ```
 
-`install.sh` 会：
+`install.sh` does the following:
 
-1. 把二进制安装到 `~/.local/share/rex-monitor/bin/rex-monitor`
-2. 把 Lua 模块安装到 `~/.config/rex/rex-monitor.lua`（若设置了 `XDG_CONFIG_HOME` 或 `REX_CONFIG`，则放在配置目录中）
-3. 在 Rex 的启动配置 `init.lua`（默认 `~/.config/rex/init.lua`）末尾加入一段可重复执行的配置块（不会覆盖已有内容）：
+1. Installs the binary to `~/.local/share/rex-monitor/bin/rex-monitor`
+2. Installs the Lua module to `~/.config/rex/rex-monitor.lua` (if `XDG_CONFIG_HOME` or `REX_CONFIG` is set, it uses that configuration directory)
+3. Appends a re-runnable configuration block to Rex's startup config `init.lua` (default `~/.config/rex/init.lua`) without overwriting existing content:
 
 ```lua
 -- >>> rex-monitor
@@ -45,14 +47,14 @@ require("rex-monitor").setup()
 -- <<< rex-monitor
 ```
 
-之后执行：
+Then run:
 
 ```sh
 rex config check
 rex config reload
 ```
 
-### 方式二：从源码安装
+### Option 2: Build from source
 
 ```sh
 git clone https://github.com/CRUDClass/rex-monitor.git
@@ -63,64 +65,64 @@ rex config check
 rex config reload
 ```
 
-也可以手动把 `bin/rex-monitor` 放到 `~/.local/share/rex-monitor/bin/rex-monitor`，把 `lua/rex-monitor.lua` 复制到 `~/.config/rex/rex-monitor.lua`，并在 `~/.config/rex/init.lua` 中加载。
+Alternatively, copy `bin/rex-monitor` manually to `~/.local/share/rex-monitor/bin/rex-monitor`, copy `lua/rex-monitor.lua` to `~/.config/rex/rex-monitor.lua`, and load it from `~/.config/rex/init.lua`.
 
-### 方式三：让 Agent 安装（复制提示词）
+### Option 3: Let an agent install it (copyable prompt)
 
-把下面整段提示词复制给能执行终端命令的 Agent。它会检查环境并优先从源码构建；遇到缺少依赖或需要额外权限时会先征求你的同意。
+Copy the entire prompt below to an agent that can run terminal commands. It checks the environment and prefers a source build; if dependencies are missing or additional permissions are needed, it asks for your approval first.
 
 ```text
-请在我的 macOS 上安装 Rex 插件 rex-monitor（https://github.com/CRUDClass/rex-monitor.git）。
+Install the Rex plugin rex-monitor (https://github.com/CRUDClass/rex-monitor.git) on my macOS machine.
 
-要求：
-1. 先检查系统是否为 macOS、Rex 版本是否为 1.0.1 或更新版本，再阅读仓库中的 README、install.sh 和 uninstall.sh，确认安装路径与配置修改方式。
-2. 优先从源码构建以获取最新修复：确认 git、Go 1.26+ 和 Xcode Command Line Tools 已安装；如缺少，先告诉我需要安装什么并征得同意，不要自行使用 sudo。如果我不同意，再说明可用的预编译包选项。
-3. 将仓库浅克隆到临时目录，依次执行 make build、./install.sh、rex config check、rex config reload。
-4. 验证二进制文件、Lua 模块和 init.lua 中的 rex-monitor 配置块已经正确安装，并遵循仓库安装脚本对 XDG_CONFIG_HOME 和 REX_CONFIG 的处理。
-5. 保留 init.lua 中所有已有配置，不使用 rexd，不结束其他进程或面板，不修改其他插件。
-6. 遇到命令失败、需要升级 Rex 或需要系统权限时停止并说明原因。
+Requirements:
+1. First check that the machine is macOS and Rex is version 1.0.1 or newer, then read the repository's README files (README.md and README.zh-CN.md), install.sh, and uninstall.sh to confirm the installation paths and how configuration is changed.
+2. Prefer a source build to get the latest fixes: verify that git, Go 1.26+, and Xcode Command Line Tools are installed. If anything is missing, tell me what needs to be installed and get my approval before installing anything; do not use sudo on your own. If I decline, explain the prebuilt package alternative instead.
+3. Shallow-clone the repository into a temporary directory, then run make build, ./install.sh, rex config check, and rex config reload in order.
+4. Verify that the binary, the Lua module, and the rex-monitor config block in init.lua are correctly installed, following the repository install script's handling of XDG_CONFIG_HOME and REX_CONFIG.
+5. Preserve all existing configuration in init.lua, do not use rexd, do not end other processes or panes, and do not modify other plugins.
+6. Stop and explain why if a command fails, Rex needs an upgrade, or system permissions are needed.
 
-完成后报告：安装方式、仓库提交版本、验证结果和卸载方法。
+When finished, report: installation method, repository commit, verification results, and uninstall instructions.
 ```
 
-## 配置
+## Configuration
 
-在 `~/.config/rex/init.lua` 中：
+In `~/.config/rex/init.lua`:
 
 ```lua
 require("rex-monitor").setup{
-  -- key = "ctrl+p>m",          -- 自定义按键
-  -- leader = "ctrl+p",         -- 未设置 key 时使用：leader 然后 m
-  width = 72,                     -- 右侧面板目标宽度（列）
-  -- bin = "/path/to/rex-monitor", -- 自定义二进制路径
+  -- key = "ctrl+p>m",          -- custom shortcut
+  -- leader = "ctrl+p",         -- used when key is unset: leader followed by m
+  width = 72,                     -- target width of the right pane (columns)
+  -- bin = "/path/to/rex-monitor", -- custom binary path
 }
 ```
 
-| 选项 | 默认值 | 说明 |
+| Option | Default | Description |
 | --- | --- | --- |
-| `key` | `ctrl+alt+shift+m` | 打开/聚焦/关闭 monitor 面板的快捷键 |
-| `leader` | 无 | 未设置 `key` 时生效，使用 `<leader>m`（例如 `leader = "ctrl+p"` 对应 `ctrl+p>m`） |
-| `width` | `72` | monitor 面板目标宽度（列）；窗口空间不足时最多占一半宽度 |
-| `bin` | `$REX_MONITOR_BIN` 或 `~/.local/share/rex-monitor/bin/rex-monitor` | 二进制路径 |
+| `key` | `ctrl+alt+shift+m` | Shortcut to open, focus, or close the monitor pane |
+| `leader` | none | Used when `key` is unset; opens the monitor with `<leader>m` (for example, `leader = "ctrl+p"` means `ctrl+p>m`) |
+| `width` | `72` | Target width of the monitor pane in columns; capped at half the available width when window space is limited |
+| `bin` | `$REX_MONITOR_BIN` or `~/.local/share/rex-monitor/bin/rex-monitor` | Binary path |
 
-默认快捷键会在当前 Rex 窗口右侧打开 monitor 面板；焦点在其他面板时再次按下会聚焦 monitor，焦点在 monitor 面板时再次按下会关闭它。
+By default, the shortcut opens the monitor pane on the right side of the current Rex window. Pressing it again focuses the monitor if another pane has focus, or closes it if the monitor pane already has focus.
 
-### monitor 面板内按键
+### Keys in the monitor pane
 
-| 按键 | 作用 |
+| Key | Action |
 | --- | --- |
-| `j` `k` / `↑` `↓`、`g` / `G` | 移动选中项、跳到首项 / 末项 |
-| `ctrl+u` / `ctrl+d`、`PgUp` / `PgDn` | 翻页 |
-| `enter` / `space`、`l` / `h` | 切换所选 Agent 的展开状态；`l` 展开、`h` 收起 |
-| `tab` / `shift+tab`、`1`、`2` | 在 Agent 列表与所有进程列表之间切换 |
-| `x` | 确认后向所选进程及其子孙进程发送 SIGTERM；在 Agent 行上停止它启动的全部进程并保留 Agent |
-| `X` | 确认后向所选进程及其子孙进程发送 SIGKILL；已发送过 SIGTERM 的进程可直接强制结束 |
-| `/` | 不区分大小写地过滤当前列表：Agent 按应用、目录、会话；进程按名称、目录、应用、PID；`esc` 清空 |
-| `s` 或点击表头总计 | 切换当前列表的排序指标：CPU、内存、功耗、网络、磁盘 |
-| `?` | 显示按键帮助 |
-| `q` | 关闭 monitor 面板 |
+| `j` `k` / `↑` `↓`, `g` / `G` | Move selection; jump to the first / last row |
+| `ctrl+u` / `ctrl+d`, `PgUp` / `PgDn` | Page up / page down |
+| `enter` / `space`, `l` / `h` | Toggle the selected agent's expansion state; `l` expands and `h` collapses |
+| `tab` / `shift+tab`, `1`, `2` | Switch between the agents list and the all-processes list |
+| `x` | After confirmation, send SIGTERM to the selected process and its descendants; on an agent row, stop all processes it started and keep the agent running |
+| `X` | After confirmation, send SIGKILL to the selected process and its descendants; a process that has already been sent SIGTERM can be force-ended directly |
+| `/` | Filter the current list case-insensitively: agents by app, folder, or session; processes by name, folder, app, or PID; `esc` clears the filter |
+| `s` or click a total in the header | Cycle the sort metric for the current list: CPU, memory, power, network, disk |
+| `?` | Show key help |
+| `q` | Close the monitor pane |
 
-## 卸载
+## Uninstall
 
 ```sh
 ./uninstall.sh
@@ -128,11 +130,11 @@ rex config check
 rex config reload
 ```
 
-卸载脚本会移除二进制、Lua 模块以及 `init.lua` 中由本插件添加的配置块；不会改动 frex 等其他配置。
+The uninstall script removes the binary, the Lua module, and the config block added by this plugin to `init.lua`. It leaves other configuration, such as frex, untouched.
 
-## 许可与来源
+## License and provenance
 
-- 本项目采用 MIT License，见 [LICENSE](LICENSE)。
-- 来源于 [rex-stack](https://github.com/tornikegomareli/rex-stack) 的 monitor 组件（MIT，Copyright (c) 2026 Tornike Gomareli），保留上游版权声明并在此基础上修改，详见 [NOTICE.md](NOTICE.md)。
-- 第三方依赖许可证见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
-- 非 Rex/Superlogical 官方插件。
+- This project is licensed under the MIT License; see [LICENSE](LICENSE).
+- Derived from the monitor component of [rex-stack](https://github.com/tornikegomareli/rex-stack) (MIT, Copyright (c) 2026 Tornike Gomareli). Upstream copyright notices are retained and modifications are documented in [NOTICE.md](NOTICE.md).
+- Third-party dependency licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- Not an official Rex/Superlogical plugin.

@@ -14,7 +14,7 @@ build_arch() {
   mkdir -p "$dir"
   CGO_ENABLED=1 GOOS=darwin GOARCH="$arch" go build -trimpath -ldflags "-s -w" -o "$dir/rex-monitor" ./cmd/rex-monitor
   cp lua/rex-monitor.lua "$dir/rex-monitor.lua"
-  cp install.sh uninstall.sh LICENSE NOTICE.md THIRD_PARTY_NOTICES.md README.md "$dir/"
+  cp install.sh uninstall.sh LICENSE NOTICE.md THIRD_PARTY_NOTICES.md README.md README.zh-CN.md "$dir/"
   chmod +x "$dir/install.sh" "$dir/uninstall.sh" "$dir/rex-monitor"
   tar -C "$dist" -czf "$dist/rex-monitor_${version}_darwin_${arch}.tar.gz" "rex-monitor_${version}_darwin_${arch}"
 }
