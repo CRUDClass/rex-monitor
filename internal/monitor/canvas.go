@@ -56,6 +56,18 @@ func (c *canvas) set(x, y int, ch rune, st style) {
 		if !st.hasBg && p.st.hasBg {
 			st.bg, st.hasBg = p.st.bg, true
 		}
+		// Keep wide glyphs paired. Replacing either half clears the other
+		// half, so a later frame never sees an orphaned continuation cell.
+		if p.ch == 0 && ch != 0 && x > 0 {
+			if lead := c.at(x-1, y); lead != nil && runewidth.RuneWidth(lead.ch) == 2 {
+				lead.ch = ' '
+			}
+		}
+		if runewidth.RuneWidth(p.ch) == 2 && x+1 < c.w {
+			if tail := c.at(x+1, y); tail != nil && tail.ch == 0 {
+				tail.ch = ' '
+			}
+		}
 		p.ch, p.st = ch, st
 	}
 }
@@ -83,7 +95,10 @@ func (c *canvas) text(x, y int, s string, st style, limit ...int) int {
 		}
 		c.set(x, y, r, st)
 		if w == 2 {
-			c.set(x+1, y, 0, st)
+			lead := c.at(x, y)
+			if lead != nil {
+				c.set(x+1, y, 0, lead.st)
+			}
 		}
 		x += w
 	}
@@ -98,11 +113,10 @@ func (c *canvas) right(end, y int, s string, st style) int {
 }
 
 func (c *canvas) fill(x, y, w, h int, bg rgb) {
+	st := style{bg: bg, hasBg: true}
 	for j := y; j < y+h; j++ {
 		for i := x; i < x+w; i++ {
-			if p := c.at(i, j); p != nil {
-				p.ch, p.st = ' ', style{bg: bg, hasBg: true}
-			}
+			c.set(i, j, ' ', st)
 		}
 	}
 }

@@ -96,43 +96,68 @@ func (t *term) draw(c *canvas) {
 	cur := style{fg: rgb{1, 2, 3}} // after a reset, no color is known
 	cx, cy := -1, -1
 	for y := 0; y < c.h; y++ {
-		for x := 0; x < c.w; x++ {
-			i := y*c.w + x
+		row := y * c.w
+		for x := 0; x < c.w; {
+			i := row + x
 			if c.cells[i] == t.prev[i] {
+				x++
 				continue
 			}
-			// The right half of a wide rune, or a cell where one was: write
-			// from the cell before it.
+			start := x
 			if x > 0 && (c.cells[i].ch == 0 || t.prev[i].ch == 0) {
-				x--
-				i--
+				start = x - 1
 			}
-			p := c.cells[i]
-			if p.ch == 0 {
-				p.ch = ' '
+			// Redraw a whole span: both halves of any old or new wide rune
+			// it touches. The scan index only moves forward, so a diff can
+			// never revisit and rewrite the same cell forever.
+			end := start
+			if x > end {
+				end = x
 			}
-			if cx != x || cy != y {
-				b = append(b, "\x1b["...)
-				b = strconv.AppendInt(b, int64(y+1), 10)
-				b = append(b, ';')
-				b = strconv.AppendInt(b, int64(x+1), 10)
-				b = append(b, 'H')
+			if start+1 < c.w && (runewidth.RuneWidth(c.cells[row+start].ch) == 2 || runewidth.RuneWidth(t.prev[row+start].ch) == 2) {
+				end = start + 1
 			}
-			st := p.st
-			blank := p.ch == ' ' && st.hasBg == cur.hasBg && (!st.hasBg || st.bg == cur.bg)
-			if !blank && st != cur {
-				b = appendStyle(b, cur, st)
-				cur = st
+			for end+1 < c.w && runewidth.RuneWidth(c.cells[row+end].ch) == 2 && c.cells[row+end+1].ch == 0 {
+				end++
 			}
-			b = utf8.AppendRune(b, p.ch)
-			t.prev[i] = c.cells[i]
-			w := 1
-			if runewidth.RuneWidth(p.ch) == 2 && x+1 < c.w {
-				w = 2
-				t.prev[i+1] = c.cells[i+1]
+			for i := row + start; i <= row+end; {
+				p := c.cells[i]
+				if p.ch == 0 {
+					// Only a malformed canvas can land here; still move on.
+					t.prev[i] = p
+					i++
+					continue
+				}
+				w := runewidth.RuneWidth(p.ch)
+				if w < 1 {
+					w = 1
+				}
+				if w == 2 && (i+1 >= row+c.w || c.cells[i+1].ch != 0) {
+					w = 1 // no room for the second half; never corrupt it
+				}
+				col := i - row
+				if cx != col || cy != y {
+					b = append(b, "\x1b["...)
+					b = strconv.AppendInt(b, int64(y+1), 10)
+					b = append(b, ';')
+					b = strconv.AppendInt(b, int64(col+1), 10)
+					b = append(b, 'H')
+				}
+				st := p.st
+				blank := p.ch == ' ' && st.hasBg == cur.hasBg && (!st.hasBg || st.bg == cur.bg)
+				if !blank && st != cur {
+					b = appendStyle(b, cur, st)
+					cur = st
+				}
+				b = utf8.AppendRune(b, p.ch)
+				t.prev[i] = p
+				if w == 2 {
+					t.prev[i+1] = c.cells[i+1]
+				}
+				i += w
+				cx, cy = i-row, y
 			}
-			x += w - 1
-			cx, cy = x+1, y
+			x = end + 1
 		}
 	}
 	b = append(b, "\x1b[?2026l"...)
