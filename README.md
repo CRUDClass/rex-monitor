@@ -39,7 +39,8 @@ cd rex-monitor_0.1.1_darwin_arm64
 
 1. Installs the binary to `~/.local/share/rex-monitor/bin/rex-monitor`
 2. Installs the Lua module to `~/.config/rex/rex-monitor.lua` (if `XDG_CONFIG_HOME` or `REX_CONFIG` is set, it uses that configuration directory)
-3. Appends a re-runnable configuration block to Rex's startup config `init.lua` (default `~/.config/rex/init.lua`) without overwriting existing content:
+3. Installs `LICENSE`, `NOTICE.md`, and `THIRD_PARTY_NOTICES.md` to `~/.local/share/rex-monitor/`
+4. Appends a re-runnable configuration block to Rex's startup config `init.lua` (default `~/.config/rex/init.lua`) without overwriting existing content:
 
 ```lua
 -- >>> rex-monitor

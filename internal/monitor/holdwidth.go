@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Derived from rex-stack (Copyright (c) 2026 Tornike Gomareli); see NOTICE.md.
+
 package monitor
 
 // This file carries the small part of rex-stack's file tree that the monitor

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Derived from rex-stack (Copyright (c) 2026 Tornike Gomareli); see NOTICE.md.
+
 // Package monitor shows what each agent in Rex uses of the machine: CPU,
 // memory, power, network, disk and listening ports, for the agent and every
 // process it starts. It can end those processes.

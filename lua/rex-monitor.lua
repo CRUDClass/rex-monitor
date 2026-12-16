@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: MIT
 -- rex-monitor: a live agent resource monitor for Rex.
 --
 -- Load this file with Rex's configuration file, beside init.lua:

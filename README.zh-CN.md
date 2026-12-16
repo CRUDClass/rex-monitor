@@ -39,7 +39,8 @@ cd rex-monitor_0.1.1_darwin_arm64
 
 1. 把二进制安装到 `~/.local/share/rex-monitor/bin/rex-monitor`
 2. 把 Lua 模块安装到 `~/.config/rex/rex-monitor.lua`（若设置了 `XDG_CONFIG_HOME` 或 `REX_CONFIG`，则放在配置目录中）
-3. 在 Rex 的启动配置 `init.lua`（默认 `~/.config/rex/init.lua`）末尾加入一段可重复执行的配置块（不会覆盖已有内容）：
+3. 把 `LICENSE`、`NOTICE.md` 和 `THIRD_PARTY_NOTICES.md` 安装到 `~/.local/share/rex-monitor/`
+4. 在 Rex 的启动配置 `init.lua`（默认 `~/.config/rex/init.lua`）末尾加入一段可重复执行的配置块（不会覆盖已有内容）：
 
 ```lua
 -- >>> rex-monitor

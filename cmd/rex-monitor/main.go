@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Derived from rex-stack (Copyright (c) 2026 Tornike Gomareli); see NOTICE.md.
+
 // rex-monitor is the helper program of the rex-monitor Rex plugin.
 package main
 

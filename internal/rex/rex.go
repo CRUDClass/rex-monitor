@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Derived from rex-stack (Copyright (c) 2026 Tornike Gomareli); see NOTICE.md.
+
 // Package rex calls the Rex server through the rex command.
 package rex
 
