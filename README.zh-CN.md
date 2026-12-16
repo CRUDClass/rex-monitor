@@ -30,8 +30,8 @@ Rex 的 Agent 资源监视器，独立插件版：只包含 [rex-stack](https://
 从 [GitHub Releases](https://github.com/CRUDClass/rex-monitor/releases) 下载对应架构的压缩包，例如：
 
 ```sh
-tar -xzf rex-monitor_0.1.0_darwin_arm64.tar.gz
-cd rex-monitor_0.1.0_darwin_arm64
+tar -xzf rex-monitor_0.1.1_darwin_arm64.tar.gz
+cd rex-monitor_0.1.1_darwin_arm64
 ./install.sh
 ```
 

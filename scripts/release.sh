@@ -3,7 +3,7 @@ set -eu
 
 here=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$here"
-version="${VERSION:-0.1.0}"
+version="${VERSION:-0.1.1}"
 dist="$here/dist"
 rm -rf "$dist"
 mkdir -p "$dist"

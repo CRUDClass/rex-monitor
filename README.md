@@ -30,8 +30,8 @@ It aggregates the processes started by each agent across all Rex sessions (inclu
 Download the archive for your architecture from [GitHub Releases](https://github.com/CRUDClass/rex-monitor/releases), for example:
 
 ```sh
-tar -xzf rex-monitor_0.1.0_darwin_arm64.tar.gz
-cd rex-monitor_0.1.0_darwin_arm64
+tar -xzf rex-monitor_0.1.1_darwin_arm64.tar.gz
+cd rex-monitor_0.1.1_darwin_arm64
 ./install.sh
 ```
 
